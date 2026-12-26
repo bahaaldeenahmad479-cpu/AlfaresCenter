@@ -90,7 +90,17 @@ const $=id=>document.getElementById(id);
 let data={rate:0,sales:[]},editing=null,locked=true,ref=null;
 
 /* ---------- الدخول ---------- */
-$('gbtn').onclick=()=>auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+$('gbtn').onclick=async()=>{
+ const p=new firebase.auth.GoogleAuthProvider();
+ p.setCustomParameters({prompt:'select_account'});
+ $('lmsg').textContent='';
+ try{
+  await auth.signInWithPopup(p);
+ }catch(e){
+  if(e.code==='auth/popup-blocked')return auth.signInWithRedirect(p);
+  if(e.code!=='auth/popup-closed-by-user')$('lmsg').textContent='تعذّر الدخول ('+e.code+'): '+e.message;
+ }
+}; 
 $('out').onclick=()=>{if(confirm('تسجيل الخروج؟'))auth.signOut()};
 auth.getRedirectResult().catch(e=>{$('lmsg').textContent='تعذّر الدخول: '+e.message});
 auth.onAuthStateChanged(async u=>{
